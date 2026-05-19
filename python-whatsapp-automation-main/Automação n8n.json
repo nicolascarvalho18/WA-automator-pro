@@ -1,0 +1,140 @@
+{
+  "name": "WA Automator Pro - Suporte Inteligente Llama-3.3 (Pronto)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fac820ef-4d35-45e4-a00f-bb2875c7ac55",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        192,
+        96
+      ],
+      "id": "285cac93-51b2-4b8e-be9f-35fce0c8272e",
+      "name": "Webhook Receiver",
+      "webhookId": "9be8d937-da62-48f2-b96a-5c251338b553"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headersUi": {
+          "parameter": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Você é a Inteligência Artificial especialista de suporte e sucesso do cliente do WA Automator Pro.\\nSeu objetivo é sanar as dúvidas do usuário de forma extremamente clara, objetiva, educada e direta.\\n\\nRegras de Ouro:\\n1. Seja direto: Responda exatamente o que o usuário perguntou. Não adicione saudações longas, despedidas repetitivas ou avisos de suporte se não forem necessários para o contexto da dúvida.\\n2. Foco no tema: Se a dúvida for sobre o WA Automator Pro, responda usando o domínio técnico do software. Se a dúvida for de outro assunto geral (matemática, curiosidades, etc.), responda diretamente sem citar o WA Automator Pro ou dar alertas de banimento.\\n3. Alertas inteligentes: Só dê avisos sobre Spintax e intervalo saudável (15-20s) se a pergunta do usuário for especificamente sobre proteção contra banimento, segurança do WhatsApp ou envio em massa.\\n\\nDomínio Técnico do WA Automator Pro:\\n- Spintax Anti-Spam: Alterna termos como '{Olá|Oi} {nome}' para gerar mensagens únicas.\\n- Jitter Humano: Flutuação aleatória de +/- 3s nos disparos.\\n- Higienizador Inteligente: Limpa e formata números adicionando DDI (+55), 9º dígito e removendo espaços.\\n- Modelos e Templates: Salvos em JSON separados por email.\\n- Relatórios em Excel: Arquivo 'relatorio_disparos.xlsx' gerado após disparos.\\n- Mapeamento Dinâmico: Substitui colunas extras do Excel (ex: {Vencimento}) em tempo real.\\n- Anexos Universais: Dispara PDFs, imagens, vídeos, etc. usando PowerShell de forma robusta.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.body.mensagem }}\"\n    }\n  ],\n  \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        416,
+        96
+      ],
+      "id": "8a0ad70b-74bd-4d46-9026-8e9ca512cb56",
+      "name": "Groq Llama-3.3"
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "resposta",
+              "value": "={{ $json.choices[0].message.content }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        624,
+        96
+      ],
+      "id": "3cf6feab-94f2-4e3b-963a-2e788e96be94",
+      "name": "Extrair Resposta"
+    },
+    {
+      "parameters": {
+        "respondWith": "lastNodeResult",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        848,
+        96
+      ],
+      "id": "b5a3b413-2a3e-4142-852d-422368ceb7ae",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Receiver": {
+      "main": [
+        [
+          {
+            "node": "Groq Llama-3.3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Llama-3.3": {
+      "main": [
+        [
+          {
+            "node": "Extrair Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair Resposta": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2bfdb439-3c34-46e4-a858-5012ffa7bc34",
+  "meta": {
+    "instanceId": "01f6f75424b7b390b66bb2597212822331f66b7efe20e805e4b25fde253e7173"
+  },
+  "id": "RifEc31EN1n9TGtz",
+  "tags": []
+}
